@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>تحديث مركز العمليات للصحة</title>
+    <link rel="icon" type="image/png" href="./logo-left.png" />
+</head>
+  <body>
+  <div id="global-copy-toast" aria-live="polite">تم النسخ</div>
+
+  <!-- Intro overlay: polished EMS ambulance effect (no sound) -->
+  <div id="intro-overlay" aria-hidden="true">
+    <div class="intro-card">
+      <div class="siren"><span class="light red"></span><span class="light blue"></span></div>
+      <div class="intro-title">EMS</div>
+      <div class="heartbeat"><span></span></div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var el = document.getElementById('intro-overlay');
+      if(!el) return;
+      setTimeout(function(){ el.classList.add('hide'); }, 1400);
+      el.addEventListener('transitionend', function(){ el.remove && el.remove(); }, { once:true });
+    })();
+  </script>
+
+    <div id="root"></div>
+    <script type="module" src="./src/main.jsx"></script>
+  
+<script>
+// v62: Show green 'تم النسخ' toast on copy button click (desktop & mobile)
+(function(){
+  function nearestButton(el){ return el && (el.tagName==='BUTTON' ? el : el.closest && el.closest('button')); }
+  document.addEventListener('click', function(e){
+    var btn = nearestButton(e.target);
+    if(!btn) return;
+    var txt = (btn.textContent || '').trim();
+    if(/نسخ\s*النتيجة/.test(txt)){
+      var t = document.getElementById('global-copy-toast');
+      if(!t) return;
+      t.classList.add('show');
+      setTimeout(function(){ t.classList.remove('show'); }, 1200);
+    }
+  }, true);
+})();
+</script>
+
+
+<script>
+// v68: Ensure NAME input in newly added rows is full-width & tall on mobile only
+(function(){
+  if(!window.matchMedia || !window.matchMedia('(max-width: 768px)').matches){ return; }
+  function tweakNameInputs(){
+    // Pick text inputs under items table; exclude ones clearly marked as 'كود'
+    var inputs = document.querySelectorAll('.items input[type="text"]');
+    inputs.forEach(function(el){
+      var ph = (el.getAttribute('placeholder')||'').trim();
+      var nameLike = ph && !/كود/i.test(ph); // treat non-'كود' text input as NAME
+      if(nameLike || (!ph && !el.dataset.v68Sized)){
+        el.style.width = '100%';
+        el.style.minHeight = '64px';
+        el.style.height = '64px';
+        el.style.fontSize = '17px';
+        el.style.lineHeight = '1.35';
+        el.dataset.v68Sized = '1';
+      }
+    });
+  }
+  tweakNameInputs();
+  // Watch for newly added rows
+  var obs = new MutationObserver(function(){ tweakNameInputs(); });
+  obs.observe(document.body, {childList:true, subtree:true});
+  // Also re-run on resize (in case orientation changes)
+  window.addEventListener('resize', function(){
+    if(window.matchMedia('(max-width: 768px)').matches){ tweakNameInputs(); }
+  });
+})();
+</script>
+
+</body>
+</html>
